@@ -170,6 +170,12 @@ open class ScreenshotTest {
                 connected = true, onMore = {}, onRetry = {}, onOpen = {})
         }
     }
+    @Test fun planAhead() = shot("18-plan-ahead") {
+        HomeScreen(view, {}, {}, {}, {}, {}, {}, initialPeriod = java.time.YearMonth.now().plusMonths(1).toString())
+    }
+    @Test fun planBudgets() = shot("19-plan-budgets") {
+        SettingsScreen(view, SettingsSection.BUDGETS, {}, {}, month = java.time.YearMonth.now().plusMonths(1).toString())
+    }
     @Test fun accountLedger() = shot("15-account-ledger") {
         val account = view.config.accounts.first { !it.archived }
         val elsewhere = view.rows.map { it.transaction }.first { it.isActive && it.accountId != null && it.accountId != account.id }

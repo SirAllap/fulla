@@ -221,7 +221,7 @@ private fun Household(state: HouseholdState) {
                             Tab.ADD -> EntryScreen(view, editingId = null, headerActions = headerActions, onDone = { tab = Tab.OVERVIEW },
                                 incomeAsked = incomeAsked, onIncomeShown = { incomeAsked = false },
                                 categoryAsked = categoryAsked, onCategoryShown = { categoryAsked = null }, dock = addDock)
-                            Tab.OVERVIEW -> HomeScreen(view, headerActions, onOpen = { nav.go("edit/$it") }, onBudgets = { nav.go("settings/budgets") }, onFixedCosts = { nav.go("settings/recurring") }, onInsights = { tab = Tab.INSIGHTS }, onBackup = { nav.go("settings/backup") }, onTrip = { nav.go("trip/$it") }, onAccounts = { tab = Tab.BALANCES })
+                            Tab.OVERVIEW -> HomeScreen(view, headerActions, onOpen = { nav.go("edit/$it") }, onBudgets = { m -> nav.go(if (m == null) "settings/budgets" else "settings/budgets?month=$m") }, onFixedCosts = { nav.go("settings/recurring") }, onInsights = { tab = Tab.INSIGHTS }, onBackup = { nav.go("settings/backup") }, onTrip = { nav.go("trip/$it") }, onAccounts = { tab = Tab.BALANCES })
                             Tab.HISTORY -> HistoryScreen(view, headerActions, onOpen = { nav.go("edit/$it") }, onImport = { nav.go("settings/import") })
                             Tab.INSIGHTS -> io.github.sirallap.fulla.ui.insights.InsightsScreen(view, onBack = { tab = Tab.OVERVIEW }, onFixedCosts = { nav.go("settings/recurring") }, headerActions = headerActions)
                             Tab.BALANCES -> BalancesScreen(view, headerActions, onHouseholdSettings = { nav.go("settings/household") }, onGoals = { nav.go("settings/goals") }, onAccounts = { nav.go("settings/accounts") }, onActivity = { nav.go("activity") }, onOpenAccount = { nav.go("ledger/$it") })
@@ -254,10 +254,13 @@ private fun Household(state: HouseholdState) {
                 SettingsScreen(view, SettingsSection.INDEX, onBack = { nav.back() }, onOpen = { nav.go("settings/${it.route}") },
                     onUpdate = { updateOpen = true })
             }
-            screen("settings/{section}", arguments = listOf(navArgument("section") { type = NavType.StringType })) { entry ->
+            screen("settings/{section}?month={month}", arguments = listOf(
+                navArgument("section") { type = NavType.StringType },
+                navArgument("month") { type = NavType.StringType; nullable = true; defaultValue = null },
+            )) { entry ->
                 val section = SettingsSection.entries.firstOrNull { it.route == entry.arguments?.getString("section") } ?: SettingsSection.INDEX
                 SettingsScreen(view, section, onBack = { nav.back() }, onOpen = { nav.go("settings/${it.route}") },
-                    onUpdate = { updateOpen = true })
+                    onUpdate = { updateOpen = true }, month = entry.arguments?.getString("month"))
             }
         }
 

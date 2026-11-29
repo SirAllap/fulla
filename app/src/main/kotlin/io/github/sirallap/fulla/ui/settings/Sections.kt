@@ -717,13 +717,13 @@ private fun StructureDialog(
 // ── budgets ──────────────────────────────────────────────────────────────────
 
 @Composable
-fun BudgetsSettings(view: HouseholdView, canEdit: Boolean, change: Change) {
+fun BudgetsSettings(view: HouseholdView, canEdit: Boolean, change: Change, initialMonth: String? = null) {
     val ledger = LocalContainer.current.ledger
     val f = view.formats
     val c = FullaTheme.colors
     val current = remember(view.config.household) { f.currentPeriod() }
     // null: the default for every month; otherwise one particular month.
-    var month by remember { mutableStateOf<java.time.YearMonth?>(null) }
+    var month by remember { mutableStateOf<java.time.YearMonth?>(initialMonth?.let { runCatching { java.time.YearMonth.parse(it) }.getOrNull() }) }
     var editing by remember { mutableStateOf<String?>(null) }
     val defaults = view.config.budgets.filter { it.period == null }.associateBy { it.categoryId }
     val overrides = month?.let { m -> view.config.budgets.filter { it.period == m.toString() }.associateBy { it.categoryId } }.orEmpty()
@@ -736,6 +736,11 @@ fun BudgetsSettings(view: HouseholdView, canEdit: Boolean, change: Change) {
     // A month of its own takes its own amount, else the one for every month.
     fun budgetOf(id: String) = if (month == null) defaults[id] else overrides[id] ?: defaults[id]
     val budgeted = tops.filter { (budgetOf(it.id)?.amountMinor ?: 0L) > 0L }
+    // A month of its own can be any month, the ones still to come included: December's budget can be set in November.
+    month?.let { m ->
+        io.github.sirallap.fulla.ui.components.PeriodSelector(f.period(m), { month = m.minusMonths(1) }, { month = m.plusMonths(1) },
+            canGoNext = m < current.plusMonths(12))
+    }
     if (canEdit) io.github.sirallap.fulla.ui.components.ScreenPrimaryAction(stringResource(R.string.budget_other_category)) { picking = true }
     // As in the mockup: the month's total in a dark card, then one card per budgeted category.
     Column {

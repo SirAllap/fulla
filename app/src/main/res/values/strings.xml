@@ -922,7 +922,11 @@
     <string name="recurring_stopped">Paused or ended</string>
     <string name="make_recurring">Make it a fixed cost</string>
     <string name="budget_other_category">Budget for another category</string>
-    <string name="budget_this_month_only">Only for this month…</string>
+    <string name="budget_this_month_only">For one particular month…</string>
+    <string name="plan_budget_of">Budget for %1$s</string>
+    <string name="plan_budget">Plan the budget of %1$s</string>
+    <string name="plan_budget_text">Not begun yet. Set its budget now and know what you will need.</string>
+    <string name="plan_budget_total">%1$s in total</string>
     <string name="budget_every_month_same">Same every month</string>
     <string name="budget_only_month">Only %1$s</string>
     <string name="budget_back_every_month">Back to the same every month</string>

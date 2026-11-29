@@ -73,12 +73,13 @@ fun HomeScreen(
     view: HouseholdView,
     headerActions: @Composable () -> Unit,
     onOpen: (String) -> Unit,
-    onBudgets: () -> Unit,
+    onBudgets: (String?) -> Unit,
     onFixedCosts: () -> Unit,
     onInsights: () -> Unit,
     onBackup: () -> Unit,
     onTrip: (String) -> Unit = {},
     onAccounts: () -> Unit = {},
+    initialPeriod: String? = null,
 ) {
     val container = LocalContainer.current
     val scope = rememberCoroutineScope()
@@ -87,7 +88,7 @@ fun HomeScreen(
     // The day, kept current: past midnight the figures that depend on it are worked out again.
     val today = io.github.sirallap.fulla.ui.components.rememberToday()
     val current = remember(view, today) { f.currentPeriod(today) }
-    var periodText by rememberSaveable { mutableStateOf(current.toString()) }
+    var periodText by rememberSaveable { mutableStateOf(initialPeriod ?: current.toString()) }
     val period = YearMonth.parse(periodText)
     var expanded by remember { mutableStateOf<String?>(null) }
     var refreshing by remember { mutableStateOf(false) }
@@ -124,13 +125,24 @@ fun HomeScreen(
                 }
                 item {
                     PeriodSelector(f.period(period), { periodText = period.minusMonths(1).toString() },
-                        { periodText = period.plusMonths(1).toString() }, canGoNext = period < current)
+                        { periodText = period.plusMonths(1).toString() }, canGoNext = period < current.plusMonths(12))
                     val openFrom = stringResource(R.string.period_open_from)
                     f.periodRange(period) { openFrom.format(it) }?.let {
                         Text(it, style = FullaType.secondary, color = c.inkMuted, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
+                if (period > current) {
+                    // A month that has not begun: nothing to add up yet, but its budget can be planned now.
+                    item(key = "plan") {
+                        val total = budgets.values.sum()
+                        ListRow(
+                            stringResource(if (total > 0) R.string.plan_budget_of else R.string.plan_budget, f.period(period)),
+                            context = if (total > 0) stringResource(R.string.plan_budget_total, f.money(total)) else stringResource(R.string.plan_budget_text),
+                            icon = Icons.Outlined.Event, iconTint = c.accent, onClick = { onBudgets(period.toString()) },
+                            end = { Icon(Icons.Outlined.ChevronRight, null, tint = c.inkMuted) })
+                    }
+                } else {
                 item {
                     val description = stringResource(R.string.hero_description, f.period(period), f.money(summary.incomeMinor),
                         f.money(summary.expenseMinor), f.money(summary.savingsMinor))
@@ -203,7 +215,7 @@ fun HomeScreen(
                         }
                     }
                     Budgets.status(budgets, budgetSpend)?.let { status ->
-                        ListRow(stringResource(R.string.budget_of_period), onClick = onBudgets,
+                        ListRow(stringResource(R.string.budget_of_period), onClick = { onBudgets(null) },
                             context = if (status.overMinor > 0) stringResource(R.string.trip_over, f.money(status.overMinor))
                                 else stringResource(R.string.budget_left_of, f.money(status.leftMinor), f.money(status.limitMinor)),
                             below = { ProgressLine(status.fraction, c.moneyOut, over = status.overMinor > 0) },
@@ -265,6 +277,7 @@ fun HomeScreen(
                 }
                 // What is coming next, after where it went (the board's order).
                 if (forecast != null) item(key = "fixed") { FixedCostsSection(view, forecast, onFixedCosts) }
+                }
             }
         }
     }

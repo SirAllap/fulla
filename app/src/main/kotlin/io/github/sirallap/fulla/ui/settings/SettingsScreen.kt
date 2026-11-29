@@ -93,7 +93,7 @@ enum class SettingsSection(val route: String, val title: Int, val icon: ImageVec
  * so everyone sees the same household.
  */
 @Composable
-fun SettingsScreen(view: HouseholdView, section: SettingsSection, onBack: () -> Unit, onOpen: (SettingsSection) -> Unit, onUpdate: () -> Unit = {}) {
+fun SettingsScreen(view: HouseholdView, section: SettingsSection, onBack: () -> Unit, onOpen: (SettingsSection) -> Unit, onUpdate: () -> Unit = {}, month: String? = null) {
     val container = LocalContainer.current
     var error by remember { mutableStateOf<String?>(null) }
     val me = view.me
@@ -121,7 +121,7 @@ fun SettingsScreen(view: HouseholdView, section: SettingsSection, onBack: () -> 
                 SettingsSection.CATEGORIES -> item { CategoriesSettings(view, canEdit, change) }
                 SettingsSection.FIELDS -> item { FieldsSettings(view, canEdit, change) }
                 SettingsSection.ACCOUNTS -> item { AccountsSettings(view, canEdit, change) }
-                SettingsSection.BUDGETS -> item { BudgetsSettings(view, canEdit, change) }
+                SettingsSection.BUDGETS -> item { BudgetsSettings(view, canEdit, change, initialMonth = month) }
                 SettingsSection.TRIPS -> item { TripsSettings(view, change) }
                 SettingsSection.GOALS -> item { GoalsSettings(view, change) }
                 SettingsSection.RECURRING -> item { RecurringSettings(view, canEdit, change) }
